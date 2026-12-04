@@ -56,7 +56,7 @@ def profile(t, w):
     return (1 - t) ** 2 * w0 + 2 * t * (1 - t) * wm + t * t * w2
 
 
-def stroke_geom(pts, w=(18, 46, 8), sharp=False, rng=None, scratch=True):
+def stroke_geom(pts, w=(18, 46, 8), sharp=False, rng=None, scratch=False):
     dense = polyline(pts) if sharp else catmull(pts)
     N = len(dense)
     geoms, prev = [], None
@@ -106,7 +106,7 @@ class Glyph:
     def __init__(self):
         self.parts = []  # (kind, data)
 
-    def s(self, pts, w=(18, 46, 8), sharp=False, scratch=True):
+    def s(self, pts, w=(18, 46, 8), sharp=False, scratch=False):
         self.parts.append(('s', pts, w, sharp, scratch))
         return self
 
