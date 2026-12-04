@@ -52,7 +52,7 @@ def feature_tags(table_tag):
 
 gsub = feature_tags("GSUB")
 gpos = feature_tags("GPOS")
-for tag in ("init", "medi", "fina", "rlig"):
+for tag in ("init", "medi", "fina", "rlig", "liga"):
     assert tag in gsub, f"Missing GSUB feature {tag}"
 assert "mark" in gpos, "Missing GPOS mark positioning feature"
 
@@ -92,6 +92,11 @@ names, _ = shaped_names("لا")
 assert "uniFEFB" in names or "uniFEFC" in names, f"Lam-alef ligature absent: {names}"
 names, _ = shaped_names("بلا")
 assert "uniFEFC" in names, f"Connected lam-alef final ligature absent: {names}"
+
+# Latin discretionary ligatures must actually shape through HarfBuzz.
+for sample, expected in (("fi", "f_i"), ("fl", "f_l"), ("ffi", "f_f_i"), ("ffl", "f_f_l")):
+    names, _ = shaped_names(sample, direction="ltr", script="Latn", language="en")
+    assert expected in names, f"Latin ligature {sample!r} missing: {names}"
 
 # A combining mark must remain in the shaped run and have zero advance.
 names, positions = shaped_names("بَ")
