@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senju's Font — Specimen Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#090910;--panel:#12121d;--line:#29283a;--ink:#f5f2ff;--muted:#aaa5bd;--accent:#c7a5ff;--red:#ff4d73}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#211334 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:40px 22px 80px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-size:11px}.brand{font-size:clamp(28px,5vw,52px);font-weight:800;letter-spacing:-.055em;margin:8px 0}.sub{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}.card{background:linear-gradient(145deg,#171622,#101019);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}.wide{grid-column:1/-1}label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}input,textarea,select,button{font:inherit;color:var(--ink);background:#0b0b13;border:1px solid #343146;border-radius:11px;padding:12px;width:100%}textarea{resize:vertical;min-height:100px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.preview{font-family:SenjuPreview,system-ui,sans-serif;font-size:42px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap;min-height:110px;padding:18px 0}.muted{color:var(--muted);font-size:12px}.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.sample{border:1px solid var(--line);border-radius:12px;padding:14px}.sample b{display:block;color:var(--accent);font-size:11px;letter-spacing:.12em;margin-bottom:8px}.sample span{font-family:SenjuPreview,system-ui,sans-serif;font-size:26px;overflow-wrap:anywhere}.btn{cursor:pointer;background:#241b36;border-color:#59427b}.status{margin-top:10px;color:var(--muted)}footer{margin-top:28px;color:#777187;font-size:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.controls{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="top"><div><div class="eyebrow">Independent type specimen • 001</div><h1 class="brand">SENJU<span style="color:var(--red)">’</span>S FONT</h1><div class="sub">A live inspection bench for the Latin, Arabic, numerals and punctuation.</div></div><span class="pill">LOCAL FONT PREVIEW</span></div>
+<div class="grid">
+<section class="card"><label for="font">Load your built TTF / OTF (stays in this browser)</label><input id="font" type="file" accept=".ttf,.otf"><div id="status" class="status">Choose the latest SenjusFont-Regular.ttf to inspect it here.</div></section>
+<section class="card"><div class="controls"><div><label>Preview size</label><input id="size" type="range" min="16" max="100" value="42"></div><div><label>Language direction</label><select id="dir"><option value="auto">Auto</option><option value="ltr">Latin / LTR</option><option value="rtl">Arabic / RTL</option></select></div></div><p class="muted">Adjust size and direction; compare real glyphs rather than fallback assumptions.</p></section>
+<section class="card wide"><label for="text">Live specimen</label><textarea id="text">Senju's Font — SENJU
+Senju • Precision • Identity
+سِنْجُو — تجربة الخط العربي والإنجليزي
+أويس | Ài Ān Wěi
+0123456789
+!@#$%^&*()[]{}<>?/+-_=</textarea><div id="preview" class="preview" dir="auto"></div></section>
+<section class="card wide"><div class="eyebrow">Glyph stress test</div><div class="samples">
+<div class="sample"><b>LATIN UPPER</b><span>ABCDEFGHIJKLMNOPQRSTUVWXYZ</span></div>
+<div class="sample"><b>LATIN LOWER</b><span>abcdefghijklmnopqrstuvwxyz</span></div>
+<div class="sample"><b>NUMERALS</b><span>0123456789 ۰۱۲۳۴۵۶۷۸۹</span></div>
+<div class="sample"><b>ARABIC</b><span dir="rtl">ابتثجحخدذرزسشصضطظعغفقكلمنهوي</span></div>
+<div class="sample"><b>DIACRITICS</b><span dir="rtl">نِ نَ نُ نّ نْ نً نٍ نٌ</span></div>
+<div class="sample"><b>PUNCTUATION</b><span>!?@#$%&*()[]{}<>/\—…</span></div>
+</div></section></div><footer>Senju’s Font specimen lab. Font file is loaded locally via the browser File API; it is not uploaded.</footer></main>
+<script>
+const file=document.querySelector('#font'),status=document.querySelector('#status'),preview=document.querySelector('#preview'),text=document.querySelector('#text'),size=document.querySelector('#size'),dir=document.querySelector('#dir');
+function render(){preview.textContent=text.value;preview.style.fontSize=size.value+'px';preview.dir=dir.value}
+text.addEventListener('input',render);size.addEventListener('input',render);dir.addEventListener('change',render);
+file.addEventListener('change',async()=>{const f=file.files[0];if(!f)return;const url=URL.createObjectURL(f);try{const face=new FontFace('SenjuPreview','url('+url+')');await face.load();document.fonts.add(face);document.body.style.fontFamily='SenjuPreview,system-ui,sans-serif';status.textContent='Loaded '+f.name+' — inspect the specimens below.';render()}catch(e){status.textContent='Could not load this font: '+e.message}});
+render();
+</script></body></html>
