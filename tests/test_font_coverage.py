@@ -118,6 +118,16 @@ assert "kern" in gpos, "Missing optical Latin kerning feature"
 kern_feature = next(rec.Feature for rec in font["GPOS"].table.FeatureList.FeatureRecord if rec.FeatureTag == "kern")
 assert kern_feature.LookupListIndex, "Kerning feature has no lookups"
 
+# Exercise representative optical pairs across the authored kern set. Every
+# pair must tighten when GPOS kern is enabled; this detects silently omitted
+# or malformed pair records beyond the historically checked AV.
+for sample in ("AW", "To", "Yo", "JA", "VA", "LA", "NA"):
+    plain = pair_advance(sample, {"kern": False})
+    adjusted = pair_advance(sample, {"kern": True})
+    assert adjusted < plain, (
+        f"{sample} optical kerning did not tighten: {plain} -> {adjusted}"
+    )
+
 # Verify that the authored AV pair adjustment is actually applied by shaping.
 def pair_advance(sample, features):
     buf = hb.Buffer()
