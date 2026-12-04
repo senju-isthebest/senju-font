@@ -137,7 +137,10 @@ for i, g in D.items():
     minx, _, maxx, _ = geom.bounds
     dx = 36 - minx
     add('uni%04X' % (0x660 + i), shift(geom, dx), int(maxx + dx + 36), 0x660 + i)
-for i in (0, 1, 2, 3, 7, 8, 9):
+# Persian/Extended Arabic-Indic digits share the designed digit shapes for now.
+# Map the complete U+06F0..U+06F9 block; omitting 4, 5, and 6 caused tofu
+# or fallback-font glyphs in Persian text despite the font claiming coverage.
+for i in range(10):
     cmap[0x6F0 + i] = 'uni%04X' % (0x660 + i)
 
 # ---------- Arabic punctuation ----------
