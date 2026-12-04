@@ -22,6 +22,12 @@ required = (
 missing = [f"U+{ord(ch):04X} {ch}" for ch in required if ord(ch) not in cmap]
 assert not missing, "Missing required Unicode mappings: " + ", ".join(missing)
 
+# Explicitly guard the newly composed Western/Latin Extended glyphs against
+# accidental cmap regressions (not just generic ASCII coverage).
+latin_extended = "čďěňřšťžČĎĚŇŘŠŤŽåÅçÇşŞøØ"
+missing_extended = [f"U+{ord(ch):04X} {ch}" for ch in latin_extended if ord(ch) not in cmap]
+assert not missing_extended, "Missing Latin Extended mappings: " + ", ".join(missing_extended)
+
 # Extended Arabic-Indic (Persian) digits must never silently fall back.
 for i in range(10):
     cp = 0x06F0 + i
