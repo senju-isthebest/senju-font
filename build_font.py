@@ -93,6 +93,7 @@ for ch, g in L.items():
 # outlines plus explicit geometric accent marks, rather than silently falling
 # back to the system font.
 from shapely.ops import unary_union
+from shapely import make_valid
 def accent_polygon(kind, cx, y):
     if kind == 'acute':
         return Polygon([(cx-34,y),(cx+4,y+82),(cx+42,y+82),(cx+4,y)])
@@ -124,7 +125,9 @@ for kind, chars in accent_specs.items():
         minx, miny, maxx, maxy = base_geom.bounds
         cx = (minx + maxx) / 2
         mark = accent_polygon(kind, cx, maxy + 28)
-        composed = unary_union([base_geom, mark])
+        base_geom = make_valid(base_geom)
+        mark = make_valid(mark)
+        composed = unary_union([base_geom, mark]).buffer(0)
         add('uni%04X' % ord(ch), composed, base_adv, ord(ch))
 
 # ---------- Arabic letters ----------
