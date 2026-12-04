@@ -24,7 +24,7 @@ assert not missing, "Missing required Unicode mappings: " + ", ".join(missing)
 
 # Explicitly guard the newly composed Western/Latin Extended glyphs against
 # accidental cmap regressions (not just generic ASCII coverage).
-latin_extended = "čďěňřšťžČĎĚŇŘŠŤŽåÅçÇşŞøØ"
+latin_extended = "čďěňřšťžČĎĚŇŘŠŤŽåÅçÇşŞøØłŁ"
 missing_extended = [f"U+{ord(ch):04X} {ch}" for ch in latin_extended if ord(ch) not in cmap]
 assert not missing_extended, "Missing Latin Extended mappings: " + ", ".join(missing_extended)
 
