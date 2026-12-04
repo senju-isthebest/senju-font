@@ -94,3 +94,8 @@ mark_positions = [p for n, p in zip(names, positions) if n == "uni064E"]
 assert mark_positions and all(p.x_advance == 0 and p.y_advance == 0 for p in mark_positions), (
     f"Combining mark unexpectedly advances: {mark_positions}"
 )
+
+# Latin pair kerning must be compiled into GPOS, not merely documented.
+assert "kern" in gpos, "Missing optical Latin kerning feature"
+kern_feature = next(rec.Feature for rec in font["GPOS"].table.FeatureList.FeatureRecord if rec.FeatureTag == "kern")
+assert kern_feature.LookupListIndex, "Kerning feature has no lookups"
