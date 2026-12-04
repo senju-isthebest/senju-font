@@ -143,7 +143,20 @@ for kind, chars in accent_specs.items():
             base_geom = unary_union(parts) if parts else base_geom
         minx, miny, maxx, maxy = base_geom.bounds
         cx = (minx + maxx) / 2
-        mark = accent_polygon(kind, cx, miny - 8) if kind == 'cedilla' else accent_polygon(kind, cx, maxy + 28)
+        if kind == 'cedilla':
+            mark = accent_polygon(kind, cx, miny - 8)
+        elif kind == 'slash':
+            # Ø/ø use a true diagonal stroke through the bowl, not a floating
+            # accent above the letter. Keep it proportionate to each base glyph.
+            width = maxx - minx
+            mark = Polygon([
+                (minx + width * 0.28, miny + (maxy-miny) * 0.12),
+                (minx + width * 0.43, miny + (maxy-miny) * 0.12),
+                (minx + width * 0.74, maxy - (maxy-miny) * 0.12),
+                (minx + width * 0.59, maxy - (maxy-miny) * 0.12),
+            ])
+        else:
+            mark = accent_polygon(kind, cx, maxy + 28)
         base_geom = make_valid(base_geom)
         mark = make_valid(mark)
         composed = unary_union([base_geom, mark]).buffer(0)
