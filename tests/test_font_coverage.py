@@ -140,7 +140,14 @@ for cp in (0x0650, 0x0651):
         f"Stacked mark U+{cp:04X} unexpectedly advances: {pos}"
     )
 
-# Latin pair kerning must be compiled into GPOS, not merely documented.
+def pair_advance(sample, features):
+    buf = hb.Buffer()
+    buf.add_str(sample)
+    buf.direction = "ltr"
+    buf.script = "Latn"
+    buf.language = "en"
+    hb.shape(hbfont, buf, features)
+    return sum(pos.x_advance for pos in buf.glyph_positions)# Latin pair kerning must be compiled into GPOS, not merely documented.
 assert "kern" in gpos, "Missing optical Latin kerning feature"
 kern_feature = next(rec.Feature for rec in font["GPOS"].table.FeatureList.FeatureRecord if rec.FeatureTag == "kern")
 assert kern_feature.LookupListIndex, "Kerning feature has no lookups"
@@ -156,15 +163,6 @@ for sample in ("AW", "To", "Yo", "JA", "VA", "LA", "NA"):
     )
 
 # Verify that the authored AV pair adjustment is actually applied by shaping.
-def pair_advance(sample, features):
-    buf = hb.Buffer()
-    buf.add_str(sample)
-    buf.direction = "ltr"
-    buf.script = "Latn"
-    buf.language = "en"
-    hb.shape(hbfont, buf, features)
-    return sum(pos.x_advance for pos in buf.glyph_positions)
-
 unkerned_av = pair_advance("AV", {"kern": False})
 kerned_av = pair_advance("AV", {"kern": True})
 assert kerned_av < unkerned_av, (
