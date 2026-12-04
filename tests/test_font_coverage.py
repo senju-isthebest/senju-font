@@ -122,6 +122,24 @@ assert mark_positions and all(p.x_advance == 0 and p.y_advance == 0 for p in mar
     f"Combining mark unexpectedly advances: {mark_positions}"
 )
 
+# Every supported Arabic combining mark is a zero-advance glyph. Check the
+# whole mark block rather than relying on one fatha sample.
+for cp in range(0x064B, 0x0653):
+    if cp not in cmap:
+        continue
+    name = cmap[cp]
+    advance, _ = metrics[name]
+    assert advance == 0, f"Arabic mark U+{cp:04X} has nonzero advance {advance}"
+
+names, positions = shaped_names("بِّ")
+for cp in (0x0650, 0x0651):
+    expected = cmap[cp]
+    assert expected in names, f"Stacked Arabic mark U+{cp:04X} lost in shaping: {names}"
+    pos = positions[names.index(expected)]
+    assert pos.x_advance == 0 and pos.y_advance == 0, (
+        f"Stacked mark U+{cp:04X} unexpectedly advances: {pos}"
+    )
+
 # Latin pair kerning must be compiled into GPOS, not merely documented.
 assert "kern" in gpos, "Missing optical Latin kerning feature"
 kern_feature = next(rec.Feature for rec in font["GPOS"].table.FeatureList.FeatureRecord if rec.FeatureTag == "kern")
