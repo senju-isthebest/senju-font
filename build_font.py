@@ -88,6 +88,45 @@ for ch, g in L.items():
     adv = max(150, int(maxx + dx + 38))
     add('uni%04X' % code, geom, adv, code)
 
+# ---------- Latin diacritics (precomposed Unicode) ----------
+# Build common Western European accented letters from the authored Latin base
+# outlines plus explicit geometric accent marks, rather than silently falling
+# back to the system font.
+from shapely.ops import unary_union
+def accent_polygon(kind, cx, y):
+    if kind == 'acute':
+        return Polygon([(cx-34,y),(cx+4,y+82),(cx+42,y+82),(cx+4,y)])
+    if kind == 'grave':
+        return Polygon([(cx-4,y+82),(cx+34,y+82),(cx-4,y),(cx-42,y)])
+    if kind == 'circumflex':
+        return Polygon([(cx-58,y),(cx-20,y+72),(cx,y+38),(cx+20,y+72),(cx+58,y),(cx+30,y),(cx,y+48),(cx-30,y)])
+    if kind == 'diaeresis':
+        return unary_union([Polygon([(cx-48,y),(cx-18,y),(cx-18,y+30),(cx-48,y+30)]), Polygon([(cx+18,y),(cx+48,y),(cx+48,y+30),(cx+18,y+30)])])
+    if kind == 'tilde':
+        return Polygon([(cx-58,y+10),(cx-35,y+42),(cx-10,y+25),(cx+12,y+10),(cx+35,y+42),(cx+58,y+25),(cx+50,y-2),(cx+30,y+17),(cx+10,y-8),(cx-12,y+8),(cx-34,y+17)])
+    return Polygon()
+accent_specs = {
+    'acute':'áéíóúýÁÉÍÓÚÝćĆńŃ',
+    'grave':'àèìòùÀÈÌÒÙ',
+    'circumflex':'âêîôûÂÊÎÔÛ',
+    'diaeresis':'äëïöüÿÄËÏÖÜŸ',
+    'tilde':'ãõñÃÕÑ',
+}
+accent_base = {'á':'a','é':'e','í':'i','ó':'o','ú':'u','ý':'y','Á':'A','É':'E','Í':'I','Ó':'O','Ú':'U','Ý':'Y','ć':'c','Ć':'C','ń':'n','Ń':'N',
+'à':'a','è':'e','ì':'i','ò':'o','ù':'u','À':'A','È':'E','Ì':'I','Ò':'O','Ù':'U',
+'â':'a','ê':'e','î':'i','ô':'o','û':'u','Â':'A','Ê':'E','Î':'I','Ô':'O','Û':'U',
+'ä':'a','ë':'e','ï':'i','ö':'o','ü':'u','ÿ':'y','Ä':'A','Ë':'E','Ï':'I','Ö':'O','Ü':'U','Ÿ':'Y',
+'ã':'a','õ':'o','ñ':'n','Ã':'A','Õ':'O','Ñ':'N'}
+for kind, chars in accent_specs.items():
+    for ch in chars:
+        base = accent_base[ch]
+        base_geom, base_adv = glyphs['uni%04X' % ord(base)]
+        minx, miny, maxx, maxy = base_geom.bounds
+        cx = (minx + maxx) / 2
+        mark = accent_polygon(kind, cx, maxy + 28)
+        composed = unary_union([base_geom, mark])
+        add('uni%04X' % ord(ch), composed, base_adv, ord(ch))
+
 # ---------- Arabic letters ----------
 A = arabic.letters()
 feat = {'init': [], 'medi': [], 'fina': []}
