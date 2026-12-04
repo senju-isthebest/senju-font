@@ -128,7 +128,7 @@ for cp in range(0x064B, 0x0653):
     if cp not in cmap:
         continue
     name = cmap[cp]
-    advance, _ = metrics[name]
+    advance, _ = font["hmtx"].metrics[name]
     assert advance == 0, f"Arabic mark U+{cp:04X} has nonzero advance {advance}"
 
 names, positions = shaped_names("بِّ")
