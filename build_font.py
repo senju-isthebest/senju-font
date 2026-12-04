@@ -88,6 +88,24 @@ for ch, g in L.items():
     adv = max(150, int(maxx + dx + 38))
     add('uni%04X' % code, geom, adv, code)
 
+# ---------- Latin discretionary ligatures ----------
+# Compose compact fi/fl/ffi/ffl forms from authored outlines.
+from shapely.ops import unary_union
+from shapely import make_valid
+_f = glyphs['uni0066'][0]; _fi = glyphs['uni0069'][0]; _fl = glyphs['uni006C'][0]
+_fadv = glyphs['uni0066'][1]; _iadv = glyphs['uni0069'][1]; _ladv = glyphs['uni006C'][1]
+_ov = 72
+_fi_geom = unary_union([_f, shift(_fi, _fadv - _ov)]).buffer(0)
+_fl_geom = unary_union([_f, shift(_fl, _fadv - _ov)]).buffer(0)
+add('f_i', _fi_geom, _fadv + _iadv - _ov)
+add('f_l', _fl_geom, _fadv + _ladv - _ov)
+_ffx = _fadv - _ov
+_ff_geom = unary_union([_f, shift(_f, _ffx)]).buffer(0)
+_ffi_geom = unary_union([_ff_geom, shift(_fi, 2*_ffx - _ov)]).buffer(0)
+_ffl_geom = unary_union([_ff_geom, shift(_fl, 2*_ffx - _ov)]).buffer(0)
+add('f_f_i', _ffi_geom, 2*_fadv + _iadv - 2*_ov)
+add('f_f_l', _ffl_geom, 2*_fadv + _ladv - 2*_ov)
+
 # ---------- Latin diacritics (precomposed Unicode) ----------
 # Build common Western European accented letters from the authored Latin base
 # outlines plus explicit geometric accent marks, rather than silently falling
@@ -282,6 +300,7 @@ for f in ('init', 'medi', 'fina'):
         fea.append("  sub %s by %s;" % (b, n))
     fea.append("} %s;" % f)
 fea.append("feature rlig {\n  sub uni0644.init uni0627.fina by uniFEFB;\n  sub uni0644.medi uni0627.fina by uniFEFC;\n} rlig;")
+fea.append("feature liga {\\n  sub uni0066 uni0066 uni0069 by f_f_i;\\n  sub uni0066 uni0066 uni006C by f_f_l;\\n  sub uni0066 uni0069 by f_i;\\n  sub uni0066 uni006C by f_l;\\n} liga;")
 # Optical kerning for expressive Latin display pairs. Values are in font units
 # and intentionally conservative so the brush terminals never collide.
 kern_pairs = {
