@@ -35,6 +35,15 @@ for ch in "łŁ":
     assert glyph.numberOfContours > 0, f"Slashed-L {ch} has no outline"
     assert glyph.xMax > glyph.xMin and glyph.yMax > glyph.yMin, f"Invalid bounds for {ch}"
 
+# All authored Latin Extended compositions must contain usable vector
+# contours and non-degenerate bounds, not merely cmap entries.
+for ch in latin_extended:
+    glyph = font["glyf"][cmap[ord(ch)]]
+    assert glyph.numberOfContours > 0, f"Latin Extended {ch} has no outline"
+    assert glyph.xMax > glyph.xMin and glyph.yMax > glyph.yMin, (
+        f"Latin Extended {ch} has degenerate bounds"
+    )
+
 # Extended Arabic-Indic (Persian) digits must never silently fall back.
 for i in range(10):
     cp = 0x06F0 + i
