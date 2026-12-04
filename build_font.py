@@ -186,7 +186,7 @@ fb.setupNameTable({
     'uniqueFontIdentifier': 'SenjusFont-Regular-1.0',
     'fullName': "Senju's Font",
     'psName': 'SenjusFont-Regular',
-    'version': 'Version 1.000',
+    'version': 'Version 1.001',
     'copyright': "Copyright (c) 2026 Senju. All rights reserved.",
     'designer': 'Senju',
 })
@@ -208,6 +208,22 @@ for f in ('init', 'medi', 'fina'):
         fea.append("  sub %s by %s;" % (b, n))
     fea.append("} %s;" % f)
 fea.append("feature rlig {\n  sub uni0644.init uni0627.fina by uniFEFB;\n  sub uni0644.medi uni0627.fina by uniFEFC;\n} rlig;")
+# Optical kerning for expressive Latin display pairs. Values are in font units
+# and intentionally conservative so the brush terminals never collide.
+kern_pairs = {
+    "AV": -58, "AW": -42, "AY": -48, "AT": -38, "AO": -18, "AC": -16,
+    "FA": -28, "Fo": -35, "Fe": -24, "Fi": -18, "FL": -18, "LT": -24,
+    "LV": -32, "LW": -24, "LY": -38, "PA": -18, "Pe": -20, "Ta": -36,
+    "Te": -32, "To": -42, "Tr": -24, "Tu": -24, "Ty": -38, "Va": -42,
+    "Ve": -36, "Vo": -42, "Wa": -28, "We": -26, "Wo": -32, "Ya": -44,
+    "Yo": -44, "Yo": -44, "RA": -18, "RT": -22, "UA": -12, "VA": -52,
+    "XA": -18, "ZA": -18, "PA": -24, "LA": -18, "DA": -18, "NA": -14,
+}
+fea.append("feature kern {")
+for pair, value in kern_pairs.items():
+    left, right = pair
+    fea.append("  pos uni%04X uni%04X %d;" % (ord(left), ord(right), value))
+fea.append("} kern;")
 fea.append("markClass [%s] <anchor 0 0> @MTOP;" % ' '.join(top_marks))
 fea.append("markClass [%s] <anchor 0 0> @MBOT;" % ' '.join(bot_marks))
 fea.append("feature mark {")
