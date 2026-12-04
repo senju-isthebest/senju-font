@@ -52,3 +52,45 @@ assert "mark" in gpos, "Missing GPOS mark positioning feature"
 
 print(f"PASS: {font_path} — {len(glyph_order)} glyphs, {len(cmap)} Unicode mappings")
 print("PASS: Latin, Arabic, both numeral blocks, Arabic punctuation/marks, joining and mark feature presence")
+
+
+# Exercise the font through HarfBuzz rather than merely checking that GSUB
+# feature tags exist. This catches broken substitutions that a cmap-only test
+# cannot detect.
+try:
+    import uharfbuzz as hb
+except ImportError as exc:
+    raise RuntimeError("Install uharfbuzz to run shaping regression tests") from exc
+
+blob = hb.Blob.from_file_path(str(font_path))
+face = hb.Face(blob)
+hbfont = hb.Font(face)
+
+def shaped_names(text, direction="rtl", script="Arab", language="ar"):
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.direction = direction
+    buf.script = script
+    buf.language = language
+    hb.shape(hbfont, buf, {})
+    order = font.getGlyphOrder()
+    return [order[info.codepoint] for info in buf.glyph_infos], [pos for pos in buf.glyph_positions]
+
+# In Arabic logical order, joining beh-beh must use contextual forms.
+names, _ = shaped_names("بب")
+assert any(name.endswith(".init") for name in names), f"Initial form not shaped: {names}"
+assert any(name.endswith(".fina") for name in names), f"Final form not shaped: {names}"
+
+# Lam + alef should ligate in isolated and connected contexts.
+names, _ = shaped_names("لا")
+assert "uniFEFB" in names or "uniFEFC" in names, f"Lam-alef ligature absent: {names}"
+names, _ = shaped_names("بلا")
+assert "uniFEFC" in names, f"Connected lam-alef final ligature absent: {names}"
+
+# A combining mark must remain in the shaped run and have zero advance.
+names, positions = shaped_names("بَ")
+assert any(name == "uni064E" for name in names), f"Fatha missing from shaped run: {names}"
+mark_positions = [p for n, p in zip(names, positions) if n == "uni064E"]
+assert mark_positions and all(p.x_advance == 0 and p.y_advance == 0 for p in mark_positions), (
+    f"Combining mark unexpectedly advances: {mark_positions}"
+)
