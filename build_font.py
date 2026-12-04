@@ -105,6 +105,14 @@ def accent_polygon(kind, cx, y):
         return unary_union([Polygon([(cx-48,y),(cx-18,y),(cx-18,y+30),(cx-48,y+30)]), Polygon([(cx+18,y),(cx+48,y),(cx+48,y+30),(cx+18,y+30)])])
     if kind == 'tilde':
         return Polygon([(cx-58,y+10),(cx-35,y+42),(cx-10,y+25),(cx+12,y+10),(cx+35,y+42),(cx+58,y+25),(cx+50,y-2),(cx+30,y+17),(cx+10,y-8),(cx-12,y+8),(cx-34,y+17)])
+    if kind == 'caron':
+        return Polygon([(cx-58,y+72),(cx-28,y+72),(cx,y+34),(cx+28,y+72),(cx+58,y+72),(cx,y)])
+    if kind == 'ring':
+        return Polygon([(cx-48,y+4),(cx-34,y+42),(cx,y+58),(cx+34,y+42),(cx+48,y+4),(cx+32,y-10),(cx+18,y+22),(cx,y+30),(cx-18,y+22),(cx-32,y-10)])
+    if kind == 'cedilla':
+        return Polygon([(cx+12,y),(cx+46,y-26),(cx+36,y-66),(cx+4,y-82),(cx-20,y-66),(cx+8,y-52),(cx+18,y-32)])
+    if kind == 'slash':
+        return Polygon([(cx-8,y-4),(cx+20,y-4),(cx+58,y+84),(cx+30,y+84)])
     return Polygon()
 accent_specs = {
     'acute':'áéíóúýÁÉÍÓÚÝćĆńŃ',
@@ -112,19 +120,30 @@ accent_specs = {
     'circumflex':'âêîôûÂÊÎÔÛ',
     'diaeresis':'äëïöüÿÄËÏÖÜŸ',
     'tilde':'ãõñÃÕÑ',
+    'caron':'čďěňřšťžČĎĚŇŘŠŤŽ',
+    'ring':'åÅ',
+    'cedilla':'çÇşŞ',
+    'slash':'øØ',
 }
 accent_base = {'á':'a','é':'e','í':'i','ó':'o','ú':'u','ý':'y','Á':'A','É':'E','Í':'I','Ó':'O','Ú':'U','Ý':'Y','ć':'c','Ć':'C','ń':'n','Ń':'N',
 'à':'a','è':'e','ì':'i','ò':'o','ù':'u','À':'A','È':'E','Ì':'I','Ò':'O','Ù':'U',
 'â':'a','ê':'e','î':'i','ô':'o','û':'u','Â':'A','Ê':'E','Î':'I','Ô':'O','Û':'U',
 'ä':'a','ë':'e','ï':'i','ö':'o','ü':'u','ÿ':'y','Ä':'A','Ë':'E','Ï':'I','Ö':'O','Ü':'U','Ÿ':'Y',
-'ã':'a','õ':'o','ñ':'n','Ã':'A','Õ':'O','Ñ':'N'}
+'ã':'a','õ':'o','ñ':'n','Ã':'A','Õ':'O','Ñ':'N',
+'č':'c','ď':'d','ě':'e','ň':'n','ř':'r','š':'s','ť':'t','ž':'z','Č':'C','Ď':'D','Ě':'E','Ň':'N','Ř':'R','Š':'S','Ť':'T','Ž':'Z',
+'å':'a','Å':'A','ç':'c','Ç':'C','ş':'s','Ş':'S','ø':'o','Ø':'O'}
 for kind, chars in accent_specs.items():
     for ch in chars:
         base = accent_base[ch]
         base_geom, base_adv = glyphs['uni%04X' % ord(base)]
+        # Remove standalone dot from i/j before adding their accent.
+        if base in ('i', 'j'):
+            parts = polys(make_valid(base_geom))
+            parts = [p for p in parts if p.centroid.y <= 560]
+            base_geom = unary_union(parts) if parts else base_geom
         minx, miny, maxx, maxy = base_geom.bounds
         cx = (minx + maxx) / 2
-        mark = accent_polygon(kind, cx, maxy + 28)
+        mark = accent_polygon(kind, cx, miny - 8) if kind == 'cedilla' else accent_polygon(kind, cx, maxy + 28)
         base_geom = make_valid(base_geom)
         mark = make_valid(mark)
         composed = unary_union([base_geom, mark]).buffer(0)
