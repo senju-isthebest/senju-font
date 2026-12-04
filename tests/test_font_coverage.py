@@ -99,3 +99,30 @@ assert mark_positions and all(p.x_advance == 0 and p.y_advance == 0 for p in mar
 assert "kern" in gpos, "Missing optical Latin kerning feature"
 kern_feature = next(rec.Feature for rec in font["GPOS"].table.FeatureList.FeatureRecord if rec.FeatureTag == "kern")
 assert kern_feature.LookupListIndex, "Kerning feature has no lookups"
+
+
+# Full printable ASCII must be available; avoid silent fallback in UI/code samples.
+for cp in range(0x21, 0x7F):
+    assert cp in cmap, f"Missing printable ASCII U+{cp:04X} ({chr(cp)!r})"
+
+# Validate essential metadata and table integrity.
+assert "name" in font and "head" in font and "hhea" in font and "OS/2" in font
+family = font["name"].getDebugName(1)
+assert family == "Senju's Font", f"Unexpected family name: {family!r}"
+assert font["head"].unitsPerEm == 1000, "Unexpected unitsPerEm"
+assert font["maxp"].numGlyphs == len(glyph_order), "Glyph count mismatch"
+
+# Every mapped glyph must exist and have sane nonnegative advance metrics.
+metrics = font["hmtx"].metrics
+for cp, name in cmap.items():
+    assert name in metrics, f"cmap points to missing metric glyph: U+{cp:04X} -> {name}"
+    advance, lsb = metrics[name]
+    assert advance >= 0, f"Negative advance for {name}: {advance}"
+
+# Reject empty outlines for printable ASCII (space is the only intentional blank).
+for cp in range(0x21, 0x7F):
+    name = cmap[cp]
+    glyph = font["glyf"][name]
+    assert glyph.numberOfContours != 0, f"Printable ASCII glyph has no outline: {chr(cp)!r}"
+
+print("PASS: printable ASCII, family/version metadata, cmap/metrics integrity")
