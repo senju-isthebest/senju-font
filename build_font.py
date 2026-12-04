@@ -183,7 +183,7 @@ fb.setupHorizontalHeader(ascent=920, descent=-380, lineGap=0)
 fb.setupNameTable({
     'familyName': "Senju's Font",
     'styleName': 'Regular',
-    'uniqueFontIdentifier': 'SenjusFont-Regular-1.0',
+    'uniqueFontIdentifier': 'SenjusFont-Regular-1.001',
     'fullName': "Senju's Font",
     'psName': 'SenjusFont-Regular',
     'version': 'Version 1.001',
