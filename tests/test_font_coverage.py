@@ -147,7 +147,10 @@ def pair_advance(sample, features):
     buf.script = "Latn"
     buf.language = "en"
     hb.shape(hbfont, buf, features)
-    return sum(pos.x_advance for pos in buf.glyph_positions)# Latin pair kerning must be compiled into GPOS, not merely documented.
+    return sum(pos.x_advance for pos in buf.glyph_positions)
+
+
+# Latin pair kerning must be compiled into GPOS, not merely documented.
 assert "kern" in gpos, "Missing optical Latin kerning feature"
 kern_feature = next(rec.Feature for rec in font["GPOS"].table.FeatureList.FeatureRecord if rec.FeatureTag == "kern")
 assert kern_feature.LookupListIndex, "Kerning feature has no lookups"
