@@ -118,6 +118,22 @@ assert "kern" in gpos, "Missing optical Latin kerning feature"
 kern_feature = next(rec.Feature for rec in font["GPOS"].table.FeatureList.FeatureRecord if rec.FeatureTag == "kern")
 assert kern_feature.LookupListIndex, "Kerning feature has no lookups"
 
+# Verify that the authored AV pair adjustment is actually applied by shaping.
+def pair_advance(sample, features):
+    buf = hb.Buffer()
+    buf.add_str(sample)
+    buf.direction = "ltr"
+    buf.script = "Latn"
+    buf.language = "en"
+    hb.shape(hbfont, buf, features)
+    return sum(pos.x_advance for pos in buf.glyph_positions)
+
+unkerned_av = pair_advance("AV", {"kern": False})
+kerned_av = pair_advance("AV", {"kern": True})
+assert kerned_av < unkerned_av, (
+    f"AV optical kerning did not tighten the pair: {unkerned_av} -> {kerned_av}"
+)
+
 
 # Full printable ASCII must be available; avoid silent fallback in UI/code samples.
 for cp in range(0x21, 0x7F):
