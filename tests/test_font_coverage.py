@@ -28,7 +28,14 @@ latin_extended = "čďěňřšťžČĎĚŇŘŠŤŽåÅçÇşŞøØłŁ"
 missing_extended = [f"U+{ord(ch):04X} {ch}" for ch in latin_extended if ord(ch) not in cmap]
 assert not missing_extended, "Missing Latin Extended mappings: " + ", ".join(missing_extended)
 
-# Slashed-L glyphs must be real outlines, not empty cmap aliases.\nfor ch in "łŁ":\n    glyph_name = cmap[ord(ch)]\n    glyph = font["glyf"][glyph_name]\n    assert glyph.numberOfContours > 0, f"Slashed-L {ch} has no outline"\n    assert glyph.xMax > glyph.xMin and glyph.yMax > glyph.yMin, f"Invalid bounds for {ch}"\n\n# Extended Arabic-Indic (Persian) digits must never silently fall back.
+# Slashed-L glyphs must be real outlines, not empty cmap aliases.
+for ch in "łŁ":
+    glyph_name = cmap[ord(ch)]
+    glyph = font["glyf"][glyph_name]
+    assert glyph.numberOfContours > 0, f"Slashed-L {ch} has no outline"
+    assert glyph.xMax > glyph.xMin and glyph.yMax > glyph.yMin, f"Invalid bounds for {ch}"
+
+# Extended Arabic-Indic (Persian) digits must never silently fall back.
 for i in range(10):
     cp = 0x06F0 + i
     assert cp in cmap, f"Missing Persian digit U+{cp:04X}"
