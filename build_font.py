@@ -180,6 +180,21 @@ for kind, chars in accent_specs.items():
         composed = unary_union([base_geom, mark]).buffer(0)
         add('uni%04X' % ord(ch), composed, base_adv, ord(ch))
 
+# Polish slashed L (Ł/ł): draw a deliberate diagonal through the stem,
+# merging it into the original outline so it remains a single authored glyph.
+for ch, base in (('ł', 'l'), ('Ł', 'L')):
+    base_geom, base_adv = glyphs['uni%04X' % ord(base)]
+    minx, miny, maxx, maxy = base_geom.bounds
+    h = maxy - miny
+    slash = Polygon([
+        (minx + (maxx-minx)*0.12, miny + h*0.43),
+        (minx + (maxx-minx)*0.27, miny + h*0.43),
+        (maxx - (maxx-minx)*0.08, miny + h*0.70),
+        (maxx - (maxx-minx)*0.23, miny + h*0.70),
+    ])
+    composed = unary_union([make_valid(base_geom), slash]).buffer(0)
+    add('uni%04X' % ord(ch), composed, base_adv, ord(ch))
+
 # ---------- Arabic letters ----------
 A = arabic.letters()
 feat = {'init': [], 'medi': [], 'fina': []}
