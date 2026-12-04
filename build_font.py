@@ -331,7 +331,7 @@ for n in bases:
     fea.append("    pos base %s <anchor %d %d> mark @MBOT;" % (n, x, yb))
 fea.append("  } MARKBOT;")
 fea.append("} mark;")
-ligs = ['uniFEFB', 'uniFEFC']
+ligs = ['uniFEFB', 'uniFEFC', 'f_i', 'f_l', 'f_f_i', 'f_f_l']
 basecls = [n for n in order if n not in ar_marks and n not in ligs and n != '.notdef']
 fea.append("table GDEF {\n  GlyphClassDef [%s], [%s], [%s], ;\n} GDEF;" % (' '.join(basecls), ' '.join(ligs), ' '.join(ar_marks)))
 fea = "\n".join(fea)
