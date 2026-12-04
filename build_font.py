@@ -300,7 +300,7 @@ for f in ('init', 'medi', 'fina'):
         fea.append("  sub %s by %s;" % (b, n))
     fea.append("} %s;" % f)
 fea.append("feature rlig {\n  sub uni0644.init uni0627.fina by uniFEFB;\n  sub uni0644.medi uni0627.fina by uniFEFC;\n} rlig;")
-fea.append("feature liga {\\n  sub uni0066 uni0066 uni0069 by f_f_i;\\n  sub uni0066 uni0066 uni006C by f_f_l;\\n  sub uni0066 uni0069 by f_i;\\n  sub uni0066 uni006C by f_l;\\n} liga;")
+fea.append("feature liga {\n  sub uni0066 uni0066 uni0069 by f_f_i;\n  sub uni0066 uni0066 uni006C by f_f_l;\n  sub uni0066 uni0069 by f_i;\n  sub uni0066 uni006C by f_l;\n} liga;")
 # Optical kerning for expressive Latin display pairs. Values are in font units
 # and intentionally conservative so the brush terminals never collide.
 kern_pairs = {
